@@ -5,6 +5,7 @@ const Presets = {
   electronica: { bajos: 5, medios: -2, agudos: 4 },
   pop:         { bajos: 2, medios: 1,  agudos: 2 },
   acustica:    { bajos: 0, medios: 1,  agudos: 2 },
+  plano:       { bajos: 0, medios: 0, agudos: 0 },
 };
 
 const Genero_preset = {

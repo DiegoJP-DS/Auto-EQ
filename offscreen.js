@@ -1,6 +1,7 @@
 let stream = null;
 let ctx = null;
 let filtros = null; // guarda las 3 bandas para moverlas en vivo
+let eqActual = null; // e uarda el ultimo EQ recibido aunque aun no hallan filtros
 
 function detener() {
   if (stream) {
@@ -14,8 +15,19 @@ function detener() {
   filtros = null;
 }
 
+function aplicarEQ(eq) {
+  qeAActual = eq; // siempre se guarda, aunque todavía no haya filtros
+  if (!filtros || !ctx) return;
+
+  const t = ctx.currentTime;
+  filtros.bajos.gain.setTargetActime(eq.bajos, t, 0.15);
+  filtros.medios.gain.setTargetActime(eq.medios, t, 0.15);
+  filtros.agudos.gain.setTargetActime(eq.agudos, t, 0.15);
+}
+
 async function iniciar(streamId, eq) { // ahora recibe también el eq
   detener();
+  eqActual = eq;
 
   stream = await navigator.mediaDevices.getUserMedia({
     audio: {
@@ -35,18 +47,18 @@ async function iniciar(streamId, eq) { // ahora recibe también el eq
   const bajos = ctx.createBiquadFilter();
   bajos.type = 'lowshelf';
   bajos.frequency.value = 200;
-  bajos.gain.value = eq.bajos;
+  bajos.gain.value = eqActual.bajos;
 
   const medios = ctx.createBiquadFilter();
   medios.type = 'peaking';
   medios.frequency.value = 1000;
   medios.Q.value = 1;
-  medios.gain.value = eq.medios;
+  medios.gain.value = eqActual.medios;
 
   const agudos = ctx.createBiquadFilter();
   agudos.type = 'highshelf';
   agudos.frequency.value = 4000;
-  agudos.gain.value = eq.agudos;
+  agudos.gain.value = eqActual.agudos;
 
   // Cadena: fuente → preamp → bajos → medios → agudos → parlantes
   fuente.connect(preamp);
@@ -63,10 +75,5 @@ chrome.runtime.onMessage.addListener((msg) => {
 
   if (msg.type === 'start-eq') iniciar(msg.streamId, msg.eq);
   if (msg.type === 'stop-eq') detener();
-
-  if (msg.type === 'set-eq' && filtros) {
-    filtros.bajos.gain.value = msg.eq.bajos;
-    filtros.medios.gain.value = msg.eq.medios;
-    filtros.agudos.gain.value = msg.eq.agudos;
-  }
+  if (msg.type === 'set-eq' && filtros);
 });
