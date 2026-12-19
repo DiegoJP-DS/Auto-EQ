@@ -151,10 +151,11 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   (async () => {
     const { artist, title } = parseSong(msg.title, msg.artist);
     const ids = await getGenreIds(artist, title);
-    const preset = presetFromGenres(ids);
+
+   // si no hay genero se usa el preset plano 
+    const preset = presetFromGenres(ids) ?? Presents.plano;
     console.log(`"${artist}" - "${title}" → géneros:`, ids, '→ preset:', preset);
 
-    if (!preset) return; // sin género conocido: el EQ se queda como está
 
     // Solo ecualizamos si el EQ está encendido en la pestaña de donde viene la canción
     const { tabActiva } = await chrome.storage.session.get('tabActiva');
