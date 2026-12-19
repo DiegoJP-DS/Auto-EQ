@@ -17,10 +17,9 @@ const Genero_preset = {
   98: "acustica", 129: "acustica", 466: "acustica", 153: "acustica",
 };
 
-function presetFromGenres(genreIds) {
+function generoFromIds(genreIds) {
   for (const id of genreIds) {
-    const nombre = Genero_preset[id];
-    if (nombre) return Presets[nombre];
+    if (Genero_preset[id]) return Genero_preset[id];
   }
   return null;
 }

@@ -16,13 +16,13 @@ function detener() {
 }
 
 function aplicarEQ(eq) {
-  qeAActual = eq; // siempre se guarda, aunque todavía no haya filtros
+  eqActual = eq; // siempre se guarda, aunque todavía no haya filtros
   if (!filtros || !ctx) return;
 
   const t = ctx.currentTime;
-  filtros.bajos.gain.setTargetActime(eq.bajos, t, 0.15);
-  filtros.medios.gain.setTargetActime(eq.medios, t, 0.15);
-  filtros.agudos.gain.setTargetActime(eq.agudos, t, 0.15);
+  filtros.bajos.gain.setTargetAtTime(eq.bajos, t, 0.15);
+  filtros.medios.gain.setTargetAtTime(eq.medios, t, 0.15);
+  filtros.agudos.gain.setTargetAtTime(eq.agudos, t, 0.15);
 }
 
 async function iniciar(streamId, eq) { // ahora recibe también el eq
@@ -75,5 +75,5 @@ chrome.runtime.onMessage.addListener((msg) => {
 
   if (msg.type === 'start-eq') iniciar(msg.streamId, msg.eq);
   if (msg.type === 'stop-eq') detener();
-  if (msg.type === 'set-eq' && filtros);
+  if (msg.type === 'set-eq') aplicarEQ(msg.eq);
 });

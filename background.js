@@ -151,11 +151,21 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   (async () => {
     const { artist, title } = parseSong(msg.title, msg.artist);
     const ids = await getGenreIds(artist, title);
+    const nombre = generoFromIds(ids); // ej: "rock", o null si no hay
 
-   // si no hay genero se usa el preset plano 
-    const preset = presetFromGenres(ids) ?? Presents.plano;
-    console.log(`"${artist}" - "${title}" → géneros:`, ids, '→ preset:', preset);
+    // Siempre guardamos qué suena, para que el popup lo muestre
+    await chrome.storage.local.set({
+      ahora: { artist, title, genero: nombre ?? 'desconocido' }
+    });
 
+    // ¿El usuario quiere cambio automático?
+    const { auto = true, custom = {} } =
+      await chrome.storage.local.get(['auto', 'custom']);
+    if (!auto || !nombre) return;
+
+    // El preset del usuario manda sobre el de fábrica
+    const preset = custom[nombre] ?? Presets[nombre];
+    console.log(`"${artist}" - "${title}" → ${nombre}`, preset);
 
     // Solo ecualizamos si el EQ está encendido en la pestaña de donde viene la canción
     const { tabActiva } = await chrome.storage.session.get('tabActiva');

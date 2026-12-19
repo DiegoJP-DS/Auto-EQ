@@ -12,11 +12,28 @@
     .banda { margin-top: 14px; }
     .banda label { display: flex; justify-content: space-between; font-size: 13px; }
     input[type=range] { width: 100%; }
+
+    #ahora { font-size: 13px; margin-bottom: 12px; padding: 8px;
+             background: #26292c; border-radius: 6px; }
+    #genero { opacity: .7; margin-top: 2px; }
+    .auto { display: flex; align-items: center; gap: 6px; font-size: 13px;
+            margin-top: 12px; cursor: pointer; }
+    .acciones { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
   </style>
 </head>
 <body>
   <h1>Auto EQ</h1>
+
+  <div id="ahora">
+    <div id="cancion">🎵 Nada sonando</div>
+    <div id="genero">Género: —</div>
+  </div>
+
   <button id="toggle">Encender EQ</button>
+
+  <label class="auto">
+    <input type="checkbox" id="auto"> Cambiar perfil automáticamente
+  </label>
 
   <div class="banda">
     <label>Graves <span id="v-bajos">0 dB</span></label>
@@ -29,6 +46,11 @@
   <div class="banda">
     <label>Agudos <span id="v-agudos">0 dB</span></label>
     <input type="range" id="agudos" min="-12" max="12" step="1">
+  </div>
+
+  <div class="acciones">
+    <button id="guardar">Guardar como mi preset</button>
+    <button id="reset" class="apagar">Restablecer preset</button>
   </div>
 
   <script src="popup.js"></script>
