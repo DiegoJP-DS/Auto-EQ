@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Auto EQ",
+  "version": "0.1",
+  "description": "Ecualizador automático para el audio de la pestaña",
+  "permissions": ["tabCapture", "offscreen", "activeTab", "storage"],
+  "host_permissions": ["https://api.deezer.com/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{"matches": [ 
+    "https://www.youtube.com/*",
+    "https://music.youtube.com/*",
+    "https://open.spotify.com/*"
+    ],
+    "js": ["content.js"]
+    }
+  ],
+  "action": { "default_title": "Auto EQ", "default_popup": "popup.html" }
+}
