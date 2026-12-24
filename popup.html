@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <style>
-    body { width: 260px; padding: 14px; font-family: system-ui, sans-serif;
+    body { width: 330px; padding: 14px; font-family: system-ui, sans-serif;
            background: #1b1d1f; color: #eee; }
     h1 { font-size: 16px; margin: 0 0 12px; }
     button { width: 100%; padding: 8px; border: 0; border-radius: 6px;
              font-size: 14px; cursor: pointer; background: #2e7d32; color: #fff; }
     button.apagar { background: #555; }
-    .banda { margin-top: 14px; }
-    .banda label { display: flex; justify-content: space-between; font-size: 13px; }
-    input[type=range] { width: 100%; }
+    #bandas { display: flex; justify-content: space-between; margin-top: 14px; }
+    .banda { display: flex; flex-direction: column; align-items: center; width: 30px; font-size: 11px; }
+    .banda input { writing-mode: vertical-lr; direction: rtl; height: 130px; margin: 0; }
 
     #ahora { font-size: 13px; margin-bottom: 12px; padding: 8px;
              background: #26292c; border-radius: 6px; }
@@ -35,24 +35,14 @@
     <input type="checkbox" id="auto"> Cambiar perfil automáticamente
   </label>
 
-  <div class="banda">
-    <label>Graves <span id="v-bajos">0 dB</span></label>
-    <input type="range" id="bajos" min="-12" max="12" step="1">
-  </div>
-  <div class="banda">
-    <label>Medios <span id="v-medios">0 dB</span></label>
-    <input type="range" id="medios" min="-12" max="12" step="1">
-  </div>
-  <div class="banda">
-    <label>Agudos <span id="v-agudos">0 dB</span></label>
-    <input type="range" id="agudos" min="-12" max="12" step="1">
-  </div>
+  <div id="bandas"></div>
 
   <div class="acciones">
     <button id="guardar">Guardar como mi preset</button>
     <button id="reset" class="apagar">Restablecer preset</button>
   </div>
 
+  <script src="presets.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

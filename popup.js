@@ -1,29 +1,30 @@
-const EQ_Default = { bajos: 6, medios: 0, agudos: 3 };
-const bandas = ['bajos', 'medios', 'agudos'];
 const boton = document.getElementById('toggle');
 const chkAuto = document.getElementById('auto');
 
-// Lee los 3 sliders y arma el objeto { bajos, medios, agudos }
-function leerSliders() {
-  const eq = {};
-  bandas.forEach((b) => {
-    eq[b] = Number(document.getElementById(b).value);
-  });
-  return eq;
-}
+const sliders = BANDAS.map((hz) => {
+  const col = document.createElement('label');
+  col.className = 'banda';
+  col.innerHTML = `<span></span>
+    <input type="range" min="-12" max="12" step="1">
+    <small>${hz >= 1000 ? hz / 1000 + 'k' : hz}</small>`;
+  document.getElementById('bandas').appendChild(col);
+  return col.querySelector('input');
+});
 
-function mostrarValor(banda) {
-  const valor = document.getElementById(banda).value;
-  document.getElementById('v-' + banda).textContent = valor + ' dB';
+const leerSliders = () => sliders.map((s) => Number(s.value));
+const mostrarValor = (s) => (s.previousElementSibling.textContent = s.value);
+const ponerSliders = (eq) => sliders.forEach((s, i) => { s.value = eq[i]; mostrarValor(s); });
+
+function enviarEQ(eq) {
+  chrome.storage.local.set({ eq10: eq });
+  chrome.runtime.sendMessage({ target: 'offscreen', type: 'set-eq', eq }).catch(() => {});
 }
 
 function mostrarAhora(a) {
-  document.getElementById('cancion').textContent =   a ? `🎵 ${a.artist} - ${a.title}` : '🎵 Nada sonando';
-  document.getElementById('genero').textContent = 'Género: '  + (a?.genero ?? '—');
+  document.getElementById('cancion').textContent = a ? `🎵 ${a.artist} - ${a.title}` : '🎵 Nada sonando';
+  document.getElementById('genero').textContent = 'Género: ' + (a?.genero ?? '—');
 }
 
-
-// Actualiza el texto y color del botón según si el EQ está activo en esta pestaña
 async function refrescarBoton() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const { tabActiva } = await chrome.storage.session.get('tabActiva');
@@ -32,80 +33,49 @@ async function refrescarBoton() {
   boton.classList.toggle('apagar', activo);
 }
 
-async function iniciarPopup() { 
-  // Cargar valores guardados en los sliders
-  const { eq } = await chrome.storage.local.get('eq');
-  const actual = eq || EQ_Default;
-  bandas.forEach((b) => {
-    document.getElementById(b).value = actual[b];
-    mostrarValor(b);
-  });
-
-  // Cargar canción actual y estado del checkbox
-  const { ahora, auto = true } = await chrome.storage.local.get(['ahora', 'auto']);
+async function iniciarPopup() {
+  const { eq10, ahora, auto = true } = await chrome.storage.local.get(['eq10', 'ahora', 'auto']);
+  ponerSliders(eq10 || EQ_Default);
   mostrarAhora(ahora);
   chkAuto.checked = auto;
-
   await refrescarBoton();
 }
 
-// Al mover un slider: mostrar valor, guardar y mandar al audio en vivo
-bandas.forEach((b) => {
-  document.getElementById(b).addEventListener('input', () => {
-    mostrarValor(b);
-    const eq = leerSliders();
-    chrome.storage.local.set({ eq });
-    chrome.runtime
-      .sendMessage({ target: 'offscreen', type: 'set-eq', eq })
-      .catch(() => {}); // si el EQ está apagado, no hay nadie escuchando
+sliders.forEach((s) => {
+  s.addEventListener('input', () => {
+    mostrarValor(s);
+    enviarEQ(leerSliders());
   });
 });
-
 
 chrome.storage.onChanged.addListener((cambios, area) => {
   if (area !== 'local') return;
-
-  // 🆕 NUEVO (4): si cambia la canción, actualizar el texto
   if (cambios.ahora) mostrarAhora(cambios.ahora.newValue);
-
-  if (!cambios.eq) return; // 🔧 CAMBIÓ (5): antes era "if (area !== 'local' || !cambios.eq) return;"
-  const nuevo = cambios.eq.newValue;
-  if (!nuevo) return;
-  bandas.forEach((b) => {
-    document.getElementById(b).value = nuevo[b];
-    mostrarValor(b);
-  });
+  if (cambios.eq10?.newValue) ponerSliders(cambios.eq10.newValue);
 });
 
-// checkbox de cambio automático
 chkAuto.addEventListener('change', () => {
   chrome.storage.local.set({ auto: chkAuto.checked });
 });
 
-// guardar los sliders actuales como preset del género que suena
 document.getElementById('guardar').addEventListener('click', async () => {
-  const { ahora, custom = {} } = await chrome.storage.local.get(['ahora', 'custom']);
+  const { ahora, custom10 = {} } = await chrome.storage.local.get(['ahora', 'custom10']);
   if (!ahora || ahora.genero === 'desconocido') return;
-  custom[ahora.genero] = leerSliders();
-  await chrome.storage.local.set({ custom });
+  custom10[ahora.genero] = leerSliders();
+  await chrome.storage.local.set({ custom10 });
 });
 
-//  volver al preset de fábrica de ese género
 document.getElementById('reset').addEventListener('click', async () => {
-  const { ahora, custom = {} } = await chrome.storage.local.get(['ahora', 'custom']);
-  if (!ahora) return;
-  delete custom[ahora.genero];
-  await chrome.storage.local.set({ custom });
+  const { ahora, custom10 = {} } = await chrome.storage.local.get(['ahora', 'custom10']);
+  if (!ahora || !Presets[ahora.genero]) return;
+  delete custom10[ahora.genero];
+  await chrome.storage.local.set({ custom10 });
+  enviarEQ(Presets[ahora.genero]);
 });
 
-// Botón encender/apagar
 boton.addEventListener('click', async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  await chrome.runtime.sendMessage({
-    target: 'background',
-    type: 'toggle',
-    tabId: tab.id
-  });
+  await chrome.runtime.sendMessage({ target: 'background', type: 'toggle', tabId: tab.id });
   await refrescarBoton();
 });
 

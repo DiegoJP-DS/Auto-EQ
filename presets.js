@@ -1,12 +1,16 @@
+const BANDAS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
+
 const Presets = {
-  urbano:      { bajos: 6, medios: 0,  agudos: 2 },
-  latino:      { bajos: 2, medios: 3,  agudos: 2 },
-  rock:        { bajos: 3, medios: -1, agudos: 3 },
-  electronica: { bajos: 5, medios: -2, agudos: 4 },
-  pop:         { bajos: 2, medios: 1,  agudos: 2 },
-  acustica:    { bajos: 0, medios: 1,  agudos: 2 },
-  plano:       { bajos: 0, medios: 0, agudos: 0 },
+  urbano:      [6, 6, 5, 2, 0, 0, 0, 1, 2, 2],
+  latino:      [2, 2, 2, 1, 2, 3, 3, 2, 2, 2],
+  rock:        [4, 3, 2, 0, -1, -1, 1, 3, 3, 3],
+  electronica: [5, 5, 4, 0, -2, -2, 0, 3, 4, 4],
+  pop:         [1, 2, 2, 1, 1, 1, 2, 2, 2, 1],
+  acustica:    [0, 0, 0, 0, 1, 1, 1, 2, 2, 1],
+  plano:       [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
 };
+
+const EQ_Default = Presets.plano;
 
 const Genero_preset = {
   122: "urbano", 116: "urbano",

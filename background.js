@@ -1,11 +1,9 @@
 importScripts("presets.js");
 
-const EQ_Default = { bajos: 6, medios: 0, agudos: 3 };
-
 // Lee los valores guardados del EQ (o los de por defecto)
 async function leerEQ() {
-  const { eq } = await chrome.storage.local.get('eq');
-  return eq || EQ_Default;
+  const { eq10 } = await chrome.storage.local.get('eq10');
+  return eq10 || EQ_Default;
 }
 
 // Ícono "apagado"
@@ -94,7 +92,7 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
   }
 });
 
-// ---------- Auto EQ: detección de género ----------
+// Auto EQ detección de género 
 
 function cleanTitle(t) {
   return t
@@ -159,12 +157,12 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
     });
 
     // ¿El usuario quiere cambio automático?
-    const { auto = true, custom = {} } =
-      await chrome.storage.local.get(['auto', 'custom']);
+    const { auto = true, custom10 = {} } =
+      await chrome.storage.local.get(['auto', 'custom10']);
     if (!auto || !nombre) return;
 
     // El preset del usuario manda sobre el de fábrica
-    const preset = custom[nombre] ?? Presets[nombre];
+    const preset = custom10[nombre] ?? Presets[nombre];
     console.log(`"${artist}" - "${title}" → ${nombre}`, preset);
 
     // Solo ecualizamos si el EQ está encendido en la pestaña de donde viene la canción
@@ -174,7 +172,7 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
       return;
     }
 
-    await chrome.storage.local.set({ eq: preset });
+    await chrome.storage.local.set({ eq10: preset });
     chrome.runtime
       .sendMessage({ target: 'offscreen', type: 'set-eq', eq: preset })
       .catch(() => {});
