@@ -51,11 +51,13 @@ async function alternar(tabId) {
   });
 
   // 3. Se lo mandamos a la página oculta, junto con los valores del EQ
+   const { audifono } = await chrome.storage.local.get('audifono');
   chrome.runtime.sendMessage({
     target: 'offscreen',
     type: 'start-eq',
     streamId: streamId,
-    eq: await leerEQ()
+    eq: await leerEQ(),
+    audifono: audifono?.eq ?? null
   });
 
   // 4. La pestaña queda activa

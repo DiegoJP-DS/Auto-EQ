@@ -31,6 +31,8 @@
     #nombre { flex: 1; }
     .fila { display: flex; gap: 6px; margin-top: 12px; }
     .fila button { width: auto; }
+    #audifono { width: 100%; box-sizing: border-box; background: #26292c;
+    color: #eee; border: 1px solid #555; border-radius: 6px; padding: 6px; }
   </style>
 </head>
 <body>
@@ -48,6 +50,10 @@
   </label>
 
   <div id="bandas"></div>
+
+  <h2>Mis audífonos</h2>
+<input id="audifono" list="listaAudifonos" placeholder="Busca tu modelo (vacío = ninguno)">
+<datalist id="listaAudifonos"></datalist>
 
   <h2>De fábrica</h2>
 <div id="fabrica" class="lista"></div>

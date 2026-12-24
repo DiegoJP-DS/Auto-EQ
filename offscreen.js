@@ -3,6 +3,9 @@ let ctx = null;
 let filtros = null; // guarda las 3 bandas para moverlas en vivo
 let eqActual = null; // e uarda el ultimo EQ recibido aunque aun no hallan filtros
 let preamp = null;
+let audifono = null;
+
+const sumar = (eq) => eq.map((g, i) => g + (audifono?.[i] ?? 0));
 
 function detener() {
   if (stream) {
@@ -24,9 +27,10 @@ function aplicarEQ(eq) {
   eqActual = eq; // siempre se guarda, aunque todavía no haya filtros
   if (!filtros || !ctx) return;
 
+  const total = sumar(eq);
   const t = ctx.currentTime;
-  filtros.forEach((f,i) => f.gain.setTargetAtTime(eq[i], t, 0.15));
-  preamp.gain.setTargetAtTime(gananciaPreamp(eq), t, 0.15);
+  filtros.forEach((f,i) => f.gain.setTargetAtTime(total[i], t, 0.15));
+  preamp.gain.setTargetAtTime(gananciaPreamp(total), t, 0.15);
 }
 
 async function iniciar(streamId, eq) { // ahora recibe también el eq
@@ -45,7 +49,7 @@ async function iniciar(streamId, eq) { // ahora recibe también el eq
   ctx = new AudioContext();
   const fuente = ctx.createMediaStreamSource(stream);
   preamp = ctx.createGain();
-  preamp.gain.value = gananciaPreamp(eqActual); // para no saturar el volumen
+  preamp.gain.value = gananciaPreamp(sumar(eqActual)); // para no saturar el volumen
 
   // Un filtro por banda
   filtros = BANDAS.map((hz, i) => {
@@ -53,7 +57,7 @@ async function iniciar(streamId, eq) { // ahora recibe también el eq
     f.type = 'peaking';
     f.frequency.value = hz;
     f.Q.value = 1.41;
-    f.gain.value = eqActual[i];
+    f.gain.value = sumar(eqActual)[i];
     return f;
   });
 
@@ -68,7 +72,10 @@ async function iniciar(streamId, eq) { // ahora recibe también el eq
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg.target !== 'offscreen') return;
 
-  if (msg.type === 'start-eq') iniciar(msg.streamId, msg.eq);
+  if (msg.type === 'start-eq') { audifono = msg.audifono; iniciar(msg.streamId, msg.eq); }
   if (msg.type === 'stop-eq') detener();
   if (msg.type === 'set-eq') aplicarEQ(msg.eq);
+  if (msg.type ==  'set-audifono') { audifono = msg.eq;
+    if (eqActual) aplicarEQ(eqActual);
+  }
 });

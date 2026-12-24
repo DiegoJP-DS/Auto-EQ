@@ -168,3 +168,23 @@ async function migrar() {
 }
 
 migrar().then(iniciarPopup).then(pintar);
+
+async function iniciarAudifonos() {
+  const datos = await fetch('audifonos.json').then(r => r.json());
+  document.getElementById('listaAudifonos').append(...Object.keys(datos).map(n => new Option(n, n)));
+
+  const input = document.getElementById('audifono');
+  const { audifono } = await chrome.storage.local.get('audifono');
+  input.value = audifono?.nombre ?? '';
+
+  input.onchange = async () => {
+    const nombre = input.value;
+    if (nombre && !datos[nombre]) // el modelo no esta en la lista
+    return;
+    const elegido = nombre ? { nombre, eq: datos[nombre] } : null;
+    await chrome.storage.local.set({ audifono: elegido });
+    chrome.runtime.sendMessage({ target: 'offscreen', type: 'set-audifono', eq: elegido?.eq ?? null }).cath(() => {});
+  };
+}
+
+iniciarAudifonos();
