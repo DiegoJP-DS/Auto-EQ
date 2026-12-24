@@ -12,7 +12,8 @@ pestaña según el género de la canción que suena.
 ## Funciones
 - Ecualizador de 10 bandas con ajuste en vivo.
 - Cambio automático de preset según el género.
-- Preset personalizado por género.
+- Menú de presets de fábrica y personales.
+- Presets propios: guardar, renombrar, borrar y asignar a un género.
 - Preamp automático para reducir la saturación.
 
 ## Plataformas
@@ -27,7 +28,12 @@ YouTube, YouTube Music y Spotify Web.
 - [x] Fase 1: captura de audio + EQ de 3 bandas
 - [x] Fase 2: popup con sliders
 - [x] EQ ampliado a 10 bandas
-- [ ] Fase 3: detección de género por metadatos (en curso)
-- [ ] Interfaz de presets con nombre
-- [ ] Perfiles de audífonos (AutoEq)
-- [ ] Fase 4: modelo de ML propio para analizar el audio
+- [x] Fase 3: detección de género por metadatos
+- [x] Menú de presets con nombre
+- [x] Dataset de audífonos (`audifonos.json`)
+- [ ] Selector de audífonos y combinación con el preset de género
+- [ ] Fase 4: modelo de ML para detectar el género desde el audio
+
+## Datos
+Los perfiles de audífonos se generaron a partir de
+[AutoEq](https://github.com/jaakkopasanen/AutoEq), de Jaakko Pasanen.

@@ -19,6 +19,18 @@
     .auto { display: flex; align-items: center; gap: 6px; font-size: 13px;
             margin-top: 12px; cursor: pointer; }
     .acciones { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+
+    h2 { font-size: 13px; margin: 14px 0 6px; }
+    .lista { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { display: flex; border: 1px solid #444; border-radius: 14px; overflow: hidden; }
+    .chip.activo { border-color: #4caf50; background: #2e7d32; }
+    .chip button { width: auto; background: none; padding: 4px 9px; font-size: 12px; }
+    .chip input, #nombre { background: #26292c; color: #eee; border: 1px solid #555;
+        border-radius: 6px; padding: 5px; }
+    .chip input { width: 110px; }
+    #nombre { flex: 1; }
+    .fila { display: flex; gap: 6px; margin-top: 12px; }
+    .fila button { width: auto; }
   </style>
 </head>
 <body>
@@ -37,10 +49,19 @@
 
   <div id="bandas"></div>
 
-  <div class="acciones">
-    <button id="guardar">Guardar como mi preset</button>
-    <button id="reset" class="apagar">Restablecer preset</button>
-  </div>
+  <h2>De fábrica</h2>
+<div id="fabrica" class="lista"></div>
+<h2>Mis presets</h2>
+<div id="mios" class="lista"></div>
+
+<div class="fila">
+  <input id="nombre" placeholder="Nombre del preset" maxlength="30">
+  <button id="guardar">Guardar</button>
+</div>
+<label class="auto">
+  <input type="checkbox" id="paraGenero">
+  <span id="textoGenero">Usarlo automático para este género</span>
+</label>
 
   <script src="presets.js"></script>
   <script src="popup.js"></script>

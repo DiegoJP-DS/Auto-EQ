@@ -157,12 +157,13 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
     });
 
     // ¿El usuario quiere cambio automático?
-    const { auto = true, custom10 = {} } =
-      await chrome.storage.local.get(['auto', 'custom10']);
+    const { auto = true, misPresets = [] } =
+      await chrome.storage.local.get(['auto', 'mispresets']);
     if (!auto || !nombre) return;
 
-    // El preset del usuario manda sobre el de fábrica
-    const preset = custom10[nombre] ?? Presets[nombre];
+    // El preset del usuario manda sobre el de fábrica - se busca el preset para el genero actual
+    const mio = misPresets.find(p => p.genero === nombre);
+    const preset = mio?.eq ?? presets[nombre];
     console.log(`"${artist}" - "${title}" → ${nombre}`, preset);
 
     // Solo ecualizamos si el EQ está encendido en la pestaña de donde viene la canción
@@ -172,7 +173,7 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
       return;
     }
 
-    await chrome.storage.local.set({ eq10: preset });
+    await chrome.storage.local.set({ eq10: preset, presetActivo: mio?.id ?? nomrbre });
     chrome.runtime
       .sendMessage({ target: 'offscreen', type: 'set-eq', eq: preset })
       .catch(() => {});
