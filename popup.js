@@ -54,8 +54,15 @@ chrome.storage.onChanged.addListener((cambios, area) => {
   if (cambios.eq10?.newValue) ponerSliders(cambios.eq10.newValue);
 });
 
-chkAuto.addEventListener('change', () => {
-  chrome.storage.local.set({ auto: chkAuto.checked });
+chkAuto.addEventListener('change', async () => {
+  await chrome.storage.local.set({ auto: chkAuto.checked });
+  if (!chkAuto.checked) return;
+
+  // Le pide a la pestaña activa que reenvíe la canción actual
+  const { tabActiva } = await chrome.storage.session.get('tabActiva');
+  if (tabActiva !== undefined) {
+    chrome.tabs.sendMessage(tabActiva, { type: 'reenviar' }).catch(() => {});
+  }
 });
 
 
@@ -181,9 +188,10 @@ async function iniciarAudifonos() {
     const nombre = input.value;
     if (nombre && !datos[nombre]) // el modelo no esta en la lista
     return;
+
     const elegido = nombre ? { nombre, eq: datos[nombre] } : null;
     await chrome.storage.local.set({ audifono: elegido });
-    chrome.runtime.sendMessage({ target: 'offscreen', type: 'set-audifono', eq: elegido?.eq ?? null }).cath(() => {});
+    chrome.runtime.sendMessage({ target: 'offscreen', type: 'set-audifono', eq: elegido?.eq ?? null }).catch(() => {});
   };
 }
 

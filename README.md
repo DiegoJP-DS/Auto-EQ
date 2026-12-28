@@ -10,13 +10,23 @@ pestaña según el género de la canción y el modelo de audífonos.
 4. `audifonos.json` aporta la corrección del modelo de audífonos elegido.
 5. `offscreen.js` suma ambos y aplica el EQ con Web Audio API.
 
+## Procesamiento de audio
+`fuente → preamp → 10 filtros → limitador → salida`
+
+- Las ganancias del EQ se aplican al 60 % (`Intensidad`) y se suma la
+  corrección de audífonos.
+- El preamp compensa el promedio de la curva entre 100 Hz y 8 kHz para
+  mantener un volumen parecido.
+- Un limitador controla los picos para reducir la saturación.
+
 ## Funciones
 - Ecualizador de 10 bandas con ajuste en vivo.
-- Cambio automático de preset según el género.
+- Cambio automático de preset según el género, también al activarlo con una
+  canción ya sonando.
 - Menú de presets de fábrica y personales.
 - Presets propios: guardar, renombrar, borrar y asignar a un género.
 - Buscador de audífonos con corrección combinada con el preset.
-- Preamp automático para reducir la saturación.
+- Compensación automática de volumen y limitador.
 
 ## Plataformas
 YouTube, YouTube Music y Spotify Web.
@@ -34,6 +44,8 @@ YouTube, YouTube Music y Spotify Web.
 - [x] Menú de presets con nombre
 - [x] Dataset de audífonos (`audifonos.json`)
 - [x] Selector de audífonos y combinación con el preset de género
+- [x] Compensación de volumen y limitador
+- [ ] Afinar los presets de fábrica
 - [ ] Fase 4: modelo de ML para detectar el género desde el audio
 
 ## Datos
