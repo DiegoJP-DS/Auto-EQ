@@ -5,7 +5,7 @@ let eqActual = null; // e uarda el ultimo EQ recibido aunque aun no hallan filtr
 let preamp = null;
 let audifono = null;
 
-const Intensidad = 0.6; // 1 = preset completo, 0 = sin preset
+const Intensidad = 1;
 
 const sumar = (eq) => eq.map((g, i) => g * Intensidad + (audifono?.[i] ?? 0));
 
